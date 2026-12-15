@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3D Electro-Pneumatic Trainer | แผงทดลองนิวแมติกส์ไฟฟ้า 3 มิติ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(13,20,38,.88);--line:rgba(148,163,184,.16);--txt:#e2e8f0;--mut:#94a3b8;--blue:#0091dc;--cyan:#22d3ee;--green:#22c55e;--red:#ef4444;--yel:#facc15;--org:#fb923c;--pur:#a78bfa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:var(--txt);font-family:'Sarabun',system-ui,sans-serif;overflow:hidden;
+ background:radial-gradient(1200px 800px at 55% 25%,#1d3b63 0%,#0d1830 55%,#070c18 100%)}
+#app{display:grid;grid-template-columns:310px 1fr 420px;height:100vh}
+aside{background:var(--panel);backdrop-filter:blur(12px);overflow-y:auto;padding:14px 14px 40px;border-right:1px solid var(--line)}
+#right{border-right:none;border-left:1px solid var(--line);padding-top:10px}
+#view{position:relative;overflow:hidden;min-height:300px}
+#view canvas{display:block}
+.labels{position:absolute;top:0;left:0;pointer-events:none}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#0091dc,#22d3ee);color:#fff;box-shadow:0 6px 20px rgba(0,145,220,.45)}
+h1{font-size:17px;margin:0;line-height:1.2}
+.brand p{margin:2px 0 0;color:var(--mut);font-size:12px}
+h3{font-size:13px;margin:16px 0 8px;color:#7dd3fc;letter-spacing:.3px}
+button{font-family:inherit;cursor:pointer}
+.lang,.seg,.seg3{display:flex;gap:6px}
+.lang button,.seg button,.seg3 button{flex:1;padding:7px 6px;border-radius:10px;border:1px solid var(--line);background:rgba(30,41,59,.7);color:var(--txt);font-size:13px}
+.lang button.on,.seg button.on{background:linear-gradient(135deg,#0091dc,#0ea5e9);border-color:transparent;box-shadow:0 4px 14px rgba(14,165,233,.35)}
+.seg3 button:hover,.seq:hover{border-color:#38bdf8}
+.seq{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);background:rgba(30,41,59,.55);color:var(--txt)}
+.seq.on{background:linear-gradient(135deg,rgba(0,145,220,.35),rgba(34,211,238,.18));border-color:#38bdf8}
+.seq .n{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#0f172a;font-weight:800;color:#38bdf8;flex:none}
+.seq small{display:block;color:var(--mut);font-size:11.5px}
+.code{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;display:flex;flex-wrap:wrap;gap:3px}
+.code i{font-style:normal;padding:1px 6px;border-radius:6px}
+.cA{background:rgba(34,211,238,.18);color:#67e8f9}.cB{background:rgba(251,146,60,.18);color:#fdba74}.cT{background:rgba(167,139,250,.2);color:#c4b5fd}.cC{background:rgba(250,204,21,.18);color:#fde047}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pb{border:none;border-radius:14px;padding:10px 6px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .05s}
+.pb b{font-size:15px}
+.pb.g{background:linear-gradient(#22c55e,#15803d)}.pb.r{background:linear-gradient(#ef4444,#b91c1c)}
+.pb.y{background:linear-gradient(#facc15,#ca8a04);color:#1c1917}.pb.e{background:repeating-linear-gradient(45deg,#facc15 0 8px,#1c1917 8px 16px);}
+.pb.e b,.pb.e span{background:#dc2626;padding:0 6px;border-radius:6px;color:#fff}
+.pb.down{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.pb.e.on{outline:3px solid #f87171;animation:blink 1s infinite}
+@keyframes blink{50%{outline-color:transparent}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tg{padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(30,41,59,.7);color:var(--txt);font-size:12.5px}
+.tg.on{background:rgba(14,165,233,.25);border-color:#38bdf8}
+.sl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:12.5px;margin-bottom:8px;color:#cbd5e1}
+.sl input{grid-column:1/-1;width:100%;accent-color:#0ea5e9}
+.sl output{font-family:'JetBrains Mono',monospace;color:#7dd3fc}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px;margin-bottom:8px}
+.chk input{accent-color:#0ea5e9}
+.hint{font-size:11.5px;color:var(--mut);line-height:1.5;margin-top:10px}
+.tabs{display:flex;gap:4px;position:sticky;top:-10px;background:var(--panel);padding:6px 0 8px;z-index:2}
+.tabs button{flex:1;padding:8px 4px;border:none;border-radius:10px;background:rgba(30,41,59,.7);color:var(--mut);font-weight:700;font-size:13px}
+.tabs button.on{background:linear-gradient(135deg,#0091dc,#0ea5e9);color:#fff}
+.tab{display:none}.tab.on{display:block}
+.exHead{display:flex;gap:10px;align-items:center;margin:4px 0 10px}
+.exHead .num{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.exHead h2{margin:4px 0 0;font-size:17px}
+.card{background:rgba(30,41,59,.55);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.6}
+.card h4{margin:0 0 6px;font-size:13.5px;color:#7dd3fc}
+.card p{margin:0}
+.card.warn{border-color:rgba(251,146,60,.5);background:rgba(124,45,18,.25)}
+.steps{margin:0;padding-left:20px}
+.steps li{padding:3px 6px;border-radius:8px;margin-bottom:2px}
+.steps li.act{background:rgba(250,204,21,.18);outline:1px solid rgba(250,204,21,.6)}
+.steps .trg{color:var(--mut);font-size:12px;font-family:'JetBrains Mono',monospace}
+details summary{cursor:pointer;font-weight:600;margin:4px 0}
+details p{background:rgba(34,197,94,.12);border-left:3px solid #22c55e;padding:6px 8px;border-radius:6px;margin:4px 0 8px}
+table.eq{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+table.eq td,table.eq th{border-bottom:1px solid var(--line);padding:4px;text-align:left;vertical-align:top}
+table.eq th{color:#7dd3fc}
+.cap{font-size:12.5px;color:#cbd5e1;background:rgba(30,41,59,.55);border-radius:10px;padding:8px 10px;line-height:1.55;margin:0 0 8px}
+.lad{width:100%;background:#0b1222;border-radius:12px;border:1px solid var(--line)}
+.lad text{fill:#cbd5e1;font:600 11px Sarabun,sans-serif;text-anchor:middle}
+.lad .rn{fill:#64748b;text-anchor:start}
+.lad .w{stroke:#475569;stroke-width:2;fill:none}
+.lad .ct path{stroke:#64748b;stroke-width:2.2;fill:none}
+.lad .ct.on path{stroke:#22c55e}
+.lad .ct.on text{fill:#86efac}
+.lad .cl circle,.lad .cl rect{fill:#0f172a;stroke:#64748b;stroke-width:2.2}
+.lad .cl.on circle,.lad .cl.on rect{fill:#facc15;stroke:#f59e0b}
+.lad .cl.on text{fill:#111}
+.lad .d{fill:#94a3b8;font-size:10px}
+.lad .rail{stroke-width:3.5}.lad .p{stroke:#ef4444}.lad .m{stroke:#3b82f6}
+.dia{width:100%;background:#0b1222;border-radius:12px;border:1px solid var(--line)}
+.dia text{fill:#cbd5e1;font:600 11px Sarabun,sans-serif;text-anchor:middle}
+.dia .gr{stroke:#334155;stroke-width:1}
+.dia .hl{fill:rgba(250,204,21,.13);stroke:rgba(250,204,21,.5)}
+.io-g{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.io{font-family:'JetBrains Mono',monospace;font-size:12px;padding:5px 9px;border-radius:9px;background:#1e293b;border:1px solid #334155;color:#94a3b8}
+.io.on{background:rgba(34,197,94,.2);border-color:#22c55e;color:#86efac;box-shadow:0 0 12px rgba(34,197,94,.35)}
+.io.y.on{background:rgba(250,204,21,.2);border-color:#facc15;color:#fde047}
+#status{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(13,20,38,.85);border:1px solid var(--line);padding:8px 14px;border-radius:999px;display:flex;gap:10px;align-items:center;font-size:14px;z-index:5;max-width:94%;backdrop-filter:blur(8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status .dot{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e;flex:none}
+#status.bad .dot{background:#ef4444;box-shadow:0 0 10px #ef4444}
+#status.run .dot{background:#facc15;box-shadow:0 0 10px #facc15}
+#legend{position:absolute;left:12px;bottom:12px;background:rgba(13,20,38,.82);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;z-index:5;display:grid;gap:3px}
+#legend span{display:inline-block;width:22px;height:6px;border-radius:4px;margin-right:6px;vertical-align:middle}
+#tip{position:absolute;pointer-events:none;background:rgba(2,6,23,.92);border:1px solid #38bdf8;border-radius:10px;padding:8px 10px;font-size:12.5px;max-width:280px;display:none;z-index:6;line-height:1.5}
+#tip b{color:#7dd3fc}
+.lbl{background:rgba(15,23,42,.78);color:#f1f5f9;padding:2px 7px;border-radius:7px;font:600 11px Sarabun,sans-serif;border:1px solid rgba(56,189,248,.45);white-space:nowrap}
+.lbl.sm{font-size:10px;padding:1px 5px;border-color:rgba(250,204,21,.6);color:#fde68a}
+.zone{padding:4px 12px;border-radius:999px;font:800 12.5px Sarabun,sans-serif;color:#fff;white-space:nowrap;letter-spacing:.3px}
+.zone.pn{background:linear-gradient(90deg,#0091dc,#22d3ee)}
+.zone.el{background:linear-gradient(90deg,#f97316,#facc15);color:#1c1917}
+@media (max-width:1150px){
+ html,body{overflow:auto}
+ #app{grid-template-columns:1fr;height:auto}
+ #view{order:-1;height:62vh}
+ aside{border:none}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+ <aside id="left">
+  <div class="brand"><div class="logo">EP</div><div><h1 data-i18n="title"></h1><p data-i18n="sub"></p></div></div>
+  <div class="lang"><button id="lTH" class="on">ไทย</button><button id="lEN">English</button></div>
+  <h3 data-i18n="secEx"></h3><div id="seqList"></div>
+  <h3 data-i18n="secSensor"></h3>
+  <div class="seg"><button id="snLS" class="on" data-i18n="limit"></button><button id="snPX" data-i18n="prox"></button></div>
+  <h3 data-i18n="secCtrl"></h3>
+  <div class="ctrl">
+   <button class="pb g" id="bS1"><b>S1</b><span data-i18n="start"></span></button>
+   <button class="pb r" id="bS2"><b>S2</b><span data-i18n="stop"></span></button>
+   <button class="pb y" id="bS3"><b>S3</b><span data-i18n="reset"></span></button>
+   <button class="pb e" id="bES"><b>E-STOP</b><span data-i18n="estop"></span></button>
+  </div>
+  <div class="row2"><button class="tg on" id="bAir">💨 <span data-i18n="air"></span></button><button class="tg" id="bHome">⟲ <span data-i18n="home"></span></button></div>
+  <h3 data-i18n="secSet"></h3>
+  <label class="sl"><span data-i18n="timer"></span><output id="oT"></output><input type="range" id="rT" min="0.5" max="6" step="0.5" value="3"></label>
+  <label class="sl"><span data-i18n="preset"></span><output id="oC"></output><input type="range" id="rC" min="1" max="9" step="1" value="3"></label>
+  <label class="sl"><span data-i18n="speed"></span><output id="oV"></output><input type="range" id="rV" min="0.3" max="1.8" step="0.1" value="1"></label>
+  <h3 data-i18n="secView"></h3>
+  <div class="chk">
+   <label><input type="checkbox" id="cTube" checked> <span data-i18n="tubes"></span></label>
+   <label><input type="checkbox" id="cWire" checked> <span data-i18n="wires"></span></label>
+   <label><input type="checkbox" id="cLbl" checked> <span data-i18n="labels"></span></label>
+   <label><input type="checkbox" id="cFlow" checked> <span data-i18n="flow"></span></label>
+  </div>
+  <div class="seg3"><button data-cam="all" data-i18n="camAll"></button><button data-cam="pn" data-i18n="camPn"></button><button data-cam="el" data-i18n="camEl"></button></div>
+  <p class="hint" data-i18n="hint3d"></p>
+ </aside>
+
+ <main id="view">
+  <div id="status"><span class="dot"></span><span id="stTxt"></span></div>
+  <div id="legend"></div>
+  <div id="tip"></div>
+ </main>
+
+ <aside id="right">
+  <div class="tabs">
+   <button data-tab="ex" class="on" data-i18n="tabEx"></button>
+   <button data-tab="lad" data-i18n="tabLad"></button>
+   <button data-tab="dia" data-i18n="tabDia"></button>
+   <button data-tab="io" data-i18n="tabIO"></button>
+  </div>
+  <section id="t-ex" class="tab on"></section>
+  <section id="t-lad" class="tab"><p class="cap" id="ladCap"></p><div id="ladder"></div></section>
+  <section id="t-dia" class="tab"><p class="cap" id="diaCap"></p><div id="diagram"></div></section>
+  <section id="t-io" class="tab"><div id="io"></div></section>
+ </aside>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* =====================================================================
+   1) TEXT / ข้อความสองภาษา
+   ===================================================================== */
+const I18N={
+ th:{title:'แผงทดลองนิวแมติกส์ไฟฟ้า 3 มิติ',sub:' ',
+  secEx:'① เลือกโจทย์การทดลอง',secSensor:'② เซนเซอร์ตรวจจับตำแหน่ง',limit:'ลิมิตสวิตช์ (กลไก)',prox:'พร็อกซิมิตี้ (แม่เหล็ก)',
+  secCtrl:'③ แผงควบคุม',start:'เริ่ม',stop:'หยุดเมื่อจบรอบ',reset:'รีเซ็ตตัวนับ',estop:'หยุดฉุกเฉิน',air:'จ่ายลม',home:'กลับตำแหน่งเริ่ม',
+  secSet:'④ ตั้งค่า',timer:'เวลาหน่วง T1',preset:'ค่าตั้งตัวนับ C1 (รอบ)',speed:'ความเร็วกระบอกสูบ (วาล์วปรับอัตราไหล)',
+  secView:'⑤ การแสดงผล',tubes:'ท่อลม',wires:'สายไฟ',labels:'ป้ายชื่อ',flow:'แสดงการไหล',camAll:'ทั้งแผง',camPn:'วงจรลม',camEl:'วงจรไฟฟ้า',
+  hint3d:'🖱 ลากเพื่อหมุน • สกรอลล์เพื่อซูม • คลิกขวาลากเพื่อเลื่อน • ชี้ที่อุปกรณ์เพื่อดูคำอธิบาย • คลิกปุ่ม S1/S2/S3/E-STOP บนโมเดลได้',
+  tabEx:'โจทย์',tabLad:'แลดเดอร์',tabDia:'ไดอะแกรม',tabIO:'สถานะ I/O',
+  app:'ตัวอย่างงานจริง',howTo:'ลำดับการทำงาน (สัญญาณเงื่อนไข)',note:'ข้อควรรู้',method:'หลักการวงจรควบคุม',
+  methodTxt:'ใช้วิธี <b>ลำดับขั้นด้วยรีเลย์ (Relay step sequencer)</b>: แต่ละขั้นมีรีเลย์ K ของตัวเองที่ <b>ล็อกตัวเอง (self-holding)</b> รีเลย์ขั้นถัดไปทำงานได้เมื่อ “ขั้นก่อนหน้าทำงานแล้ว” และ “เซนเซอร์ยืนยันตำแหน่งแล้ว” คอยล์โซลินอยด์จะได้ไฟเฉพาะขั้นที่กำลังทำ (Kn ON และ Kn+1 OFF) จึงไม่เกิดสัญญาณซ้อน รีเลย์ตัวสุดท้าย (END) จะปลดทุกขั้นเมื่อจบรอบ วาล์ว 5/2 โซลินอยด์คู่มี “หน่วยความจำ” ค้างตำแหน่งเดิมเมื่อคอยล์ไม่มีไฟ',
+  qs:'คำถามชวนคิด (คลิกเพื่อดูเฉลย)',tryIt:'ลองทำ',
+  tryTxt:'กด <b>S1 START</b> (ปุ่มเขียว) ที่แผงซ้าย หรือคลิกปุ่มบนโมเดล 3 มิติ สังเกตไฟ LED ของคอยล์วาล์ว รีเลย์ และเซนเซอร์ แล้วเปิดแท็บ “แลดเดอร์” เพื่อดูสัญญาณไหลแบบเรียลไทม์ ลองสลับลิมิตสวิตช์/พร็อกซิมิตี้ และปรับเวลา T1',
+  equip:'รายการอุปกรณ์ (อ้างอิงชุด Festo)',colId:'รหัส',colName:'อุปกรณ์',colQty:'จำนวน',
+  ready:'พร้อมทำงาน — กด S1 START',notHome:'กระบอกสูบไม่อยู่ตำแหน่งเริ่มต้น — กด “กลับตำแหน่งเริ่ม”',estopOn:'หยุดฉุกเฉิน! ตัดไฟ 24 V (วาล์วค้างตำแหน่งเดิม)',
+  airOff:'ไม่มีลมจ่าย — เปิด “จ่ายลม”',countDone:'นับครบแล้ว — กด S3 RESET แล้ว S1 START เพื่อเริ่มกล่องใหม่',step:'ขั้นที่',wait:'รอ',running:'ทำงานต่อเนื่อง',
+  zonePn:'วงจรกำลัง (วงจรลม) · POWER CIRCUIT',zoneEl:'วงจรควบคุม (ไฟฟ้า 24 V DC)',
+  lgPress:'ท่อมีแรงดันลม',lgExh:'ท่อไม่มีแรงดัน / ระบายลม',lgSig:'สายสัญญาณ (เรืองแสงเมื่อมีไฟ)',lgP24:'+24 V',lgP0:'0 V',
+  ladCapLS:'<b>เซนเซอร์: ลิมิตสวิตช์</b> 1S1, 1S2, 2S1, 2S2 = หน้าสัมผัส NO ถูกกดด้วยลูกเบี้ยวที่ปลายก้านสูบ • สีเขียว = มีกระแสผ่าน • คอยล์สีเหลือง = ทำงาน',
+  ladCapPX:'<b>เซนเซอร์: พร็อกซิมิตี้แม่เหล็ก (PNP)</b> 1S1…2S2 ตรวจจับแหวนแม่เหล็กที่ลูกสูบ • สีเขียว = มีกระแสผ่าน • คอยล์สีเหลือง = ทำงาน',
+  diaCap:'ไดอะแกรมการเคลื่อนที่-ขั้นตอน (Displacement-step diagram): 1 = ยืดสุด, 0 = หดสุด • แถบเหลือง = ขั้นที่กำลังทำ • จุด = ตำแหน่งจริง',
+  signal:'สัญญาณ',ioSens:'เซนเซอร์',ioBtn:'ปุ่มกด',ioCoil:'คอยล์โซลินอยด์',ioRel:'รีเลย์',ioTim:'ไทเมอร์',ioCnt:'ตัวนับ',wiring:'การต่อสายเซนเซอร์',
+  wireLS:'ลิมิตสวิตช์ 2 สาย: +24 V → หน้าสัมผัส NO → สัญญาณเข้าวงจรรีเลย์ (ไม่ต้องมีไฟเลี้ยง)',
+  wirePX:'พร็อกซิมิตี้ 3 สาย: BN = +24 V, BU = 0 V, BK = สัญญาณออก (PNP) มี LED แสดงสถานะ — ต้องมีไฟเลี้ยงจึงทำงาน',
+  conflict:'คำเตือน: วาล์วได้รับสัญญาณทั้งสองข้าง (สัญญาณซ้อน)'},
+ en:{title:'3D Electro-Pneumatic Training Panel',sub:' ',
+  secEx:'① Choose an exercise',secSensor:'② Position sensors',limit:'Limit switch (mechanical)',prox:'Proximity (magnetic)',
+  secCtrl:'③ Control panel',start:'Start',stop:'Stop at end of cycle',reset:'Counter reset',estop:'Emergency stop',air:'Air supply',home:'Return home',
+  secSet:'④ Settings',timer:'Delay time T1',preset:'Counter preset C1 (cycles)',speed:'Cylinder speed (flow control)',
+  secView:'⑤ View',tubes:'Air tubes',wires:'Wires',labels:'Labels',flow:'Show flow',camAll:'Whole panel',camPn:'Pneumatic',camEl:'Electrical',
+  hint3d:'🖱 Drag to rotate • Scroll to zoom • Right-drag to pan • Hover a device for info • Click S1/S2/S3/E-STOP on the model',
+  tabEx:'Task',tabLad:'Ladder',tabDia:'Diagram',tabIO:'I/O status',
+  app:'Real-world example',howTo:'Sequence (triggering signal)',note:'Good to know',method:'Control method',
+  methodTxt:'This uses the <b>relay step sequencer</b>: every step has its own <b>self-holding</b> relay K. The next step relay can latch only when the previous step is active AND its sensor confirms the position. A solenoid is energised only during its own step (Kn ON and Kn+1 OFF), so signal overlap cannot occur. The END relay drops all steps at the end of the cycle. The 5/2 double-solenoid valves have memory — they keep their position when no coil is energised.',
+  qs:'Think about it (click for the answer)',tryIt:'Try it',
+  tryTxt:'Press <b>S1 START</b> (green) on the left panel or click the button on the 3D model. Watch the LEDs on valve coils, relays and sensors, then open the “Ladder” tab to see the signal flow live. Try switching between limit switches and proximity sensors and change T1.',
+  equip:'Equipment list (Festo reference)',colId:'Tag',colName:'Component',colQty:'Qty',
+  ready:'Ready — press S1 START',notHome:'Cylinders not in initial position — press “Return home”',estopOn:'EMERGENCY STOP! 24 V cut (valves hold position)',
+  airOff:'No supply air — switch “Air supply” on',countDone:'Count reached — press S3 RESET then S1 START for a new batch',step:'Step',wait:'waiting for',running:'continuous run',
+  zonePn:'POWER CIRCUIT · PNEUMATIC',zoneEl:'CONTROL CIRCUIT · ELECTRICAL 24 V DC',
+  lgPress:'Pressurised tube',lgExh:'Unpressurised / exhausting',lgSig:'Signal wire (glows when live)',lgP24:'+24 V',lgP0:'0 V',
+  ladCapLS:'<b>Sensors: limit switches</b> 1S1, 1S2, 2S1, 2S2 = NO contacts actuated by the cam on the piston-rod end • green = conducting • yellow coil = energised',
+  ladCapPX:'<b>Sensors: magnetic proximity (PNP)</b> 1S1…2S2 detect the magnet ring on the piston • green = conducting • yellow coil = energised',
+  diaCap:'Displacement-step diagram: 1 = extended, 0 = retracted • yellow band = active step • dot = actual position',
+  signal:'Signal',ioSens:'Sensors',ioBtn:'Pushbuttons',ioCoil:'Solenoid coils',ioRel:'Relays',ioTim:'Timer',ioCnt:'Counter',wiring:'Sensor wiring',
+  wireLS:'Limit switch, 2-wire: +24 V → NO contact → signal to relay circuit (no supply needed)',
+  wirePX:'Proximity sensor, 3-wire: BN = +24 V, BU = 0 V, BK = output (PNP) with status LED — needs supply to work',
+  conflict:'Warning: valve receives signals on both sides (signal overlap)'}
+};
+const ACT_TXT={'A+':{th:'กระบอกสูบ A ยืดออก',en:'Cylinder A extends'},'A-':{th:'กระบอกสูบ A หดกลับ',en:'Cylinder A retracts'},
+ 'B+':{th:'กระบอกสูบ B ยืดออก',en:'Cylinder B extends'},'B-':{th:'กระบอกสูบ B หดกลับ',en:'Cylinder B retracts'},
+ 'T':{th:'หน่วงเวลา T1',en:'Time delay T1'}};
+
+/* =====================================================================
+   2) SEQUENCES / โจทย์
+   ===================================================================== */
+const ACT={'A+':{cyl:'A',dir:1,coil:'1M1',confirm:'1S2'},'A-':{cyl:'A',dir:-1,coil:'1M2',confirm:'1S1'},
+ 'B+':{cyl:'B',dir:1,coil:'2M1',confirm:'2S2'},'B-':{cyl:'B',dir:-1,coil:'2M2',confirm:'2S1'},'T':{timer:true,coil:'T1',confirm:'T1'}};
+const SEQS=[
+ {cyl:1,steps:['A+','A-'],name:{th:'กระบอกสูบเดียว: ยืด–หดอัตโนมัติ',en:'One cylinder: extend & auto-return'},
+  app:{th:'ดันกล่องออกจากสายพาน: กด START กระบอกสูบ A ดันกล่องออก เมื่อยืดสุด (1S2) จะหดกลับเองอัตโนมัติ',en:'Box pusher: press START, cylinder A pushes a box off the conveyor; at full stroke (1S2) it returns automatically.'},
+  qs:{th:[['ถ้าสายของ 1S2 ขาด กระบอกสูบ A จะเป็นอย่างไร?','A ยืดออกค้าง เพราะรีเลย์ K2 ไม่ได้รับสัญญาณยืนยัน จึงไม่สั่งคอยล์ 1M2'],['ทำไมปล่อยปุ่ม START แล้ว A ยังยืดต่อได้?','รีเลย์ K1 ล็อกตัวเอง และวาล์ว 5/2 โซลินอยด์คู่มีหน่วยความจำ ค้างตำแหน่งเดิม']],
+      en:[['If the 1S2 wire breaks, what happens to cylinder A?','A stays extended: K2 never gets its confirmation, so coil 1M1→1M2 change never happens.'],['Why does A keep extending after START is released?','K1 is self-holding and the double-solenoid 5/2 valve has memory.']]}},
+ {cyl:2,steps:['A+','B+','A-','B-'],name:{th:'สองกระบอกสูบ: ลำดับพื้นฐาน',en:'Two cylinders: basic sequence'},
+  app:{th:'ยกและผลักชิ้นงาน: A ยกชิ้นงานขึ้น → B ผลักชิ้นงานเข้าราง → A ลดลง → B ถอยกลับ',en:'Lift & transfer: A lifts the part → B pushes it onto a chute → A lowers → B returns.'},
+  qs:{th:[['เซนเซอร์ตัวใดสั่งให้ B เริ่มยืดออก?','1S2 (A ยืดสุด) ทำให้ K2 ทำงาน → คอยล์ 2M1'],['ถ้ากด START ขณะ B ยังหดไม่สุด จะเกิดอะไร?','ไม่เริ่มทำงาน เพราะเงื่อนไขเริ่มต้องมี 1S1 และ 2S1 (ตำแหน่งเริ่มต้น) ทั้งคู่']],
+      en:[['Which sensor starts B+?','1S2 (A extended) latches K2 → coil 2M1.'],['What if START is pressed while B is not fully retracted?','Nothing: the start condition requires both 1S1 and 2S1 (initial position).']]}},
+ {cyl:2,steps:['A+','B+','T','A-','B-'],name:{th:'หน่วงเวลาหลัง B+',en:'Time delay after B+'},
+  app:{th:'งานกดติดกาว: A จับยึดชิ้นงาน → B กดประกบ → ค้างไว้ T1 วินาทีให้กาวเซ็ตตัว → A ปลด → B ถอย',en:'Glue press: A clamps → B presses → hold for T1 s while glue sets → A unclamps → B returns.'},
+  qs:{th:[['T1 เป็นรีเลย์หน่วงเวลาแบบใด?','แบบหน่วงเวลาเมื่อจ่ายไฟ (On-delay): เมื่อ K3 ทำงาน T1 เริ่มนับ ครบเวลาแล้วหน้าสัมผัส T1 จึงต่อ'],['ถ้าตั้ง T1 ใกล้ 0 s ผลจะเหมือนโจทย์ใด?','เหมือนโจทย์ A+ B+ A− B−']],
+      en:[['What type of time relay is T1?','On-delay: when K3 energises T1 starts timing; its contact closes after the set time.'],['With T1 ≈ 0 s the result equals which exercise?','A+ B+ A− B−']]}},
+ {cyl:2,steps:['A+','B+','A-','T','B-'],name:{th:'หน่วงเวลาก่อน B−',en:'Time delay before B−'},
+  app:{th:'งานซีลด้วยความร้อน: A ป้อนชิ้นงาน → B กดหัวซีล → A ถอยออก → B ค้างไว้ T1 ให้รอยซีลเย็นตัว → B ยกขึ้น',en:'Heat sealing: A feeds the part → B lowers the sealing head → A withdraws → B holds for T1 to cool → B lifts.'},
+  qs:{th:[['ระหว่างหน่วงเวลา คอยล์โซลินอยด์ตัวใดทำงานอยู่?','ไม่มีเลย! วาล์วโซลินอยด์คู่ค้างตำแหน่งเดิม B จึงยังยืดค้างอยู่'],['สัญญาณใดเริ่มการจับเวลา T1?','1S1 (A หดสุด) ทำให้ K4 ทำงาน → T1 เริ่มนับ']],
+      en:[['Which solenoid is energised during the delay?','None! The double-solenoid valve holds, so B stays extended.'],['Which signal starts T1?','1S1 (A retracted) latches K4 → T1 starts timing.']]}},
+ {cyl:2,steps:['A+','B+','T','A-','B-'],counter:true,name:{th:'หน่วงเวลา + นับรอบเมื่อ B ยืดออก',en:'Delay + cycle counter on B+'},
+  app:{th:'งานปั๊มตราแบบต่อเนื่อง: กด START ครั้งเดียว เครื่องทำงานวนซ้ำ ทุกครั้งที่ B ยืดออก (2S2) ตัวนับ C1 จะนับ +1 เมื่อครบค่าตั้ง (เช่น 3 ชิ้น = 1 กล่อง) เครื่องจะหยุดเมื่อจบรอบ กด S3 RESET เพื่อเริ่มกล่องใหม่ • S2 STOP = หยุดเมื่อจบรอบ',
+       en:'Continuous stamping: press START once and the machine repeats. Each time B extends (2S2) counter C1 adds +1. At the preset (e.g. 3 parts = 1 box) it stops at the end of the cycle. Press S3 RESET to start a new box • S2 STOP = stop at end of cycle.'},
+  qs:{th:[['ทำไมใช้หน้าสัมผัส NC ของ C1 ในวงจรรีเลย์ K0?','เมื่อนับครบ หน้าสัมผัส C1 เปิดออก K0 ปลดล็อก เครื่องทำรอบปัจจุบันจนจบแล้วหยุด'],['กด STOP กลางรอบ เครื่องหยุดทันทีหรือไม่?','ไม่ — STOP ปลด K0 เท่านั้น รอบที่ทำอยู่จะทำจนจบ (Stop at end of cycle) ซึ่งปลอดภัยกว่าการหยุดค้างกลางทาง']],
+      en:[['Why is an NC contact of C1 in the K0 rung?','When the preset is reached C1 opens, K0 drops out, the current cycle finishes and the machine stops.'],['Does STOP halt the machine immediately?','No — STOP only drops K0; the running cycle completes (stop at end of cycle), which is safer.']]}},
+ {cyl:2,steps:['A+','B+','B-','A-'],name:{th:'ลำดับย้อนกลับ (ปัญหาสัญญาณซ้อน)',en:'Reverse return (signal overlap)'},
+  app:{th:'งานเจาะ: A จับยึดชิ้นงาน → B ป้อนสว่านลง → B ถอยขึ้น → A ปลดชิ้นงาน',en:'Drilling fixture: A clamps → B feeds the drill → B returns → A unclamps.'},
+  note:{th:'ถ้าต่อเซนเซอร์เข้าคอยล์โดยตรง จะเกิด “สัญญาณซ้อน”: 1S2 ยัง ON สั่ง 2M1 (B+) อยู่ ขณะที่ 2S2 สั่ง 2M2 (B−) → วาล์ว 2V1 ได้สัญญาณสองข้าง จึงค้าง วงจรรีเลย์ลำดับขั้นแก้ปัญหานี้ได้',
+        en:'With sensors wired directly to the coils you get signal overlap: 1S2 still drives 2M1 (B+) while 2S2 drives 2M2 (B−) → 2V1 is energised on both sides and jams. The relay step sequencer solves this.'},
+  qs:{th:[['ทำไมโจทย์นี้มีสัญญาณซ้อน แต่โจทย์ A+ B+ A− B− ไม่มี?','เพราะ B ต้องหดกลับขณะที่ A ยังยืดอยู่ สัญญาณ 1S2 ที่สั่ง B+ จึงยัง ON อยู่'],['วงจรนี้ป้องกันปัญหาอย่างไร?','คอยล์ทำงานเฉพาะขั้นที่กำลังทำ (Kn ON และ Kn+1 OFF) ทำให้สองคอยล์ของวาล์วเดียวกันไม่ทำงานพร้อมกัน']],
+      en:[['Why does this sequence have overlap but A+ B+ A− B− does not?','B must retract while A is still extended, so 1S2 (which commands B+) is still ON.'],['How does this circuit prevent it?','A coil is energised only in its own step (Kn ON and Kn+1 OFF), so both coils of one valve are never on together.']]}}
+];
+const SEQ=()=>SEQS[S.seqIdx];
+
+/* =====================================================================
+   3) STATE & LOGIC / สถานะและตรรกะ (relay step sequencer)
+   ===================================================================== */
+const S={lang:'th',seqIdx:0,sensorType:'LS',air:true,estop:false,showFlow:true,speed:1,gauge:0,
+ btn:{S1:false,S2:false,S3:false},sensors:{'1S1':true,'1S2':false,'2S1':true,'2S2':false},
+ relay:{},coil:{'1M1':false,'1M2':false,'2M1':false,'2M2':false},
+ timer:{coil:false,acc:0,preset:3,done:false},counter:{in:false,prev:false,rst:false,count:0,preset:3,done:false},
+ valve:{A:-1,B:-1},conflict:{A:false,B:false},cyl:{A:{pos:0,vel:0},B:{pos:0,vel:0}}};
+let rungs=[],rungOn=[];
+
+function buildRungs(q){
+ const st=q.steps,n=st.length,E='K'+(n+1),R=[];
+ const init=[{n:'1S1'}]; if(q.cyl===2) init.push({n:'2S1'});
+ if(q.counter) R.push({pre:[],par:[[{n:'S1'}],[{n:'K0'}]],post:[{n:'S2',nc:true},{n:'C1',nc:true}],coil:'K0',kind:'K',desc:'RUN'});
+ R.push({pre:[],par:[[{n:q.counter?'K0':'S1'},...init],[{n:'K1'}]],post:[{n:E,nc:true}],coil:'K1',kind:'K',desc:st[0]});
+ for(let s=2;s<=n;s++) R.push({pre:[{n:'K'+(s-1)}],par:[[{n:ACT[st[s-2]].confirm}],[{n:'K'+s}]],post:[],coil:'K'+s,kind:'K',desc:st[s-1]});
+ R.push({pre:[{n:'K'+n},{n:ACT[st[n-1]].confirm}],par:[],post:[],coil:E,kind:'K',desc:'END'});
+ st.forEach((a,i)=>{if(a==='T')R.push({pre:[{n:'K'+(i+1)}],par:[],post:[],coil:'T1',kind:'T',desc:'T'});});
+ if(q.counter){R.push({pre:[{n:'2S2'}],par:[],post:[],coil:'C1',kind:'C',desc:'+1'});R.push({pre:[{n:'S3'}],par:[],post:[],coil:'C1',kind:'CR',desc:'R'});}
+ st.forEach((a,i)=>{if(a==='T')return;const s=i+1;R.push({pre:[{n:'K'+s},{n:s<n?'K'+(s+1):E,nc:true}],par:[],post:[],coil:ACT[a].coil,kind:'Y',desc:a});});
+ return R;
+}
+function sig(n){if(n in S.sensors)return S.sensors[n];if(n in S.btn)return S.btn[n];if(n==='T1')return S.timer.done;if(n==='C1')return S.counter.done;return !!S.relay[n];}
+const cv=c=>c.nc?!sig(c.n):sig(c.n);
+function evalRung(r){return r.pre.every(cv)&&(r.par.length?r.par.some(p=>p.every(cv)):true)&&r.post.every(cv);}
+function scan(power){rungs.forEach((r,i)=>{const v=power&&evalRung(r);rungOn[i]=v;
+ if(r.kind==='K')S.relay[r.coil]=v;else if(r.kind==='T')S.timer.coil=v;else if(r.kind==='C')S.counter.in=v;else if(r.kind==='CR')S.counter.rst=v;else S.coil[r.coil]=v;});}
+function activeStep(){const n=SEQ().steps.length;for(let s=n;s>=1;s--)if(S.relay['K'+s])return s;return 0;}
+const isHome=()=>S.sensors['1S1']&&(SEQ().cyl===1||S.sensors['2S1']);
+function resetLogic(){S.relay={};for(const k in S.coil)S.coil[k]=false;S.timer.coil=false;S.timer.acc=0;S.timer.done=false;S.counter.in=false;S.counter.prev=false;S.counter.rst=false;rungOn=[];}
+
+function logic(dt){
+ const c=S.cyl;
+ S.sensors['1S1']=c.A.pos<=0.004;S.sensors['1S2']=c.A.pos>=0.996;S.sensors['2S1']=c.B.pos<=0.004;S.sensors['2S2']=c.B.pos>=0.996;
+ const power=!S.estop;
+ for(let k=0;k<4;k++)scan(power);
+ if(S.timer.coil)S.timer.acc=Math.min(S.timer.acc+dt,S.timer.preset);else S.timer.acc=0;
+ S.timer.done=S.timer.coil&&S.timer.acc>=S.timer.preset-1e-6;
+ const C=S.counter;if(C.in&&!C.prev)C.count=Math.min(C.count+1,99);C.prev=C.in;if(C.rst)C.count=0;C.done=C.count>=C.preset;
+ for(const [v,p,m] of [['A','1M1','1M2'],['B','2M1','2M2']]){const P=S.coil[p],M=S.coil[m];if(P&&!M)S.valve[v]=1;else if(M&&!P)S.valve[v]=-1;S.conflict[v]=P&&M;}
+ const sp=0.55*S.speed;
+ for(const k of ['A','B']){const o=c[k],old=o.pos;if(S.air)o.pos=THREE.MathUtils.clamp(o.pos+S.valve[k]*sp*dt,0,1);o.vel=(o.pos-old)/Math.max(dt,1e-4);}
+ S.gauge+=((S.air?6-(Math.abs(c.A.vel)+Math.abs(c.B.vel))*0.6:0)-S.gauge)*Math.min(1,dt*3);
+}
+
+/* =====================================================================
+   4) THREE.JS SCENE
+   ===================================================================== */
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+const labelRenderer=new CSS2DRenderer();labelRenderer.domElement.className='labels';view.appendChild(labelRenderer.domElement);
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(38,1,0.1,200);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=3;controls.maxDistance=45;controls.maxPolarAngle=Math.PI*0.65;
+scene.add(new THREE.HemisphereLight(0xffffff,0x334155,0.7));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(6,14,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-4,near:1,far:50});sun.shadow.bias=-0.0005;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9cc9ff,0.5);fill.position.set(-10,6,10);scene.add(fill);
+
+// ---------- helpers ----------
+const mat={
+ frame:new THREE.MeshStandardMaterial({color:0x1e293b,roughness:.8}),
+ plate:new THREE.MeshStandardMaterial({color:0xd3dae2,metalness:.55,roughness:.42}),
+ slot:new THREE.MeshStandardMaterial({color:0x6b7785,metalness:.4,roughness:.6}),
+ elec:new THREE.MeshStandardMaterial({color:0x2c3a52,roughness:.75}),
+ alu:new THREE.MeshStandardMaterial({color:0xc8d0d8,metalness:.75,roughness:.3}),
+ chrome:new THREE.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.12}),
+ blue:new THREE.MeshStandardMaterial({color:0x0091dc,metalness:.2,roughness:.4}),
+ dark:new THREE.MeshStandardMaterial({color:0x1f2937,metalness:.3,roughness:.5}),
+ black:new THREE.MeshStandardMaterial({color:0x111318,roughness:.55}),
+ glass:new THREE.MeshPhysicalMaterial({color:0xdbeafe,metalness:0,roughness:.06,transparent:true,opacity:.26,depthWrite:false}),
+ module:new THREE.MeshStandardMaterial({color:0xe9edf2,roughness:.55}),
+ duct:new THREE.MeshStandardMaterial({color:0xaab4be,roughness:.7}),
+ cover:new THREE.MeshStandardMaterial({color:0xcbd5e1,transparent:true,opacity:.2,depthWrite:false,roughness:.3}),
+ yellow:new THREE.MeshStandardMaterial({color:0xfacc15,roughness:.4}),
+ orange:new THREE.MeshStandardMaterial({color:0xf97316,roughness:.4,emissive:0x7c2d12,emissiveIntensity:.4}),
+ bronze:new THREE.MeshStandardMaterial({color:0xb08d57,metalness:.6,roughness:.6}),
+ red:new THREE.MeshStandardMaterial({color:0xdc2626,roughness:.35}),
+ green:new THREE.MeshStandardMaterial({color:0x16a34a,roughness:.35}),
+ copper:new THREE.MeshStandardMaterial({color:0xb45309,metalness:.8,roughness:.35}),
+ table:new THREE.MeshStandardMaterial({color:0x3f4a5c,roughness:.8})
+};
+function add(geo,m,x,y,z,p){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(p||scene).add(o);return o;}
+const box=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+const rbox=(w,h,d,r,m,x,y,z,p)=>add(new RoundedBoxGeometry(w,h,d,3,r),m,x,y,z,p);
+const cyl=(r1,r2,h,m,x,y,z,p,seg=28)=>add(new THREE.CylinderGeometry(r1,r2,h,seg),m,x,y,z,p);
+const cylX=(...a)=>{const c=cyl(...a);c.rotation.z=Math.PI/2;return c;};
+const cylZ=(...a)=>{const c=cyl(...a);c.rotation.x=Math.PI/2;return c;};
+function led(color,x,y,z,p,r=0.045){const m=new THREE.MeshStandardMaterial({color:0x333333,emissive:color,emissiveIntensity:0,roughness:.3});const s=add(new THREE.SphereGeometry(r,16,12),m,x,y,z,p);s.castShadow=false;return s;}
+function setLed(l,on){l.material.emissiveIntensity=on?2.6:0;l.material.color.setHex(on?0xffffff:0x333333);}
+function canvasPlane(w,h,ppu=256){const c=document.createElement('canvas');c.width=Math.round(w*ppu);c.height=Math.round(h*ppu);const ctx=c.getContext('2d');
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}));return {mesh:m,c,ctx,tex};}
+function textPlane(text,w,h,o,x,y,z,p){const {bg='#0091dc',fg='#fff',size=.6}=o||{};const P=canvasPlane(w,h);const {ctx,c}=P;
+ if(bg){ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(0,0,c.width,c.height,c.height*.18);ctx.fill();}
+ ctx.fillStyle=fg;ctx.font=`700 ${Math.round(c.height*size)}px Sarabun, Arial, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,c.width/2,c.height/2+1);
+ P.tex.needsUpdate=true;P.mesh.position.set(x,y,z);p.add(P.mesh);return P;}
+function lcd(w,h,x,y,z,p){const P=canvasPlane(w,h,220);P.mesh.position.set(x,y,z);p.add(P.mesh);P.last='';
+ P.draw=(a,b,col='#5eead4')=>{const k=a+'|'+b+col;if(k===P.last)return;P.last=k;const {ctx,c}=P;ctx.fillStyle='#04201a';ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${c.height*.42}px "JetBrains Mono", monospace`;ctx.fillText(a,c.width/2,c.height*.4);
+  ctx.globalAlpha=.75;ctx.font=`600 ${c.height*.2}px "JetBrains Mono", monospace`;ctx.fillText(b,c.width/2,c.height*.8);ctx.globalAlpha=1;P.tex.needsUpdate=true;};return P;}
+const labels=[];
+function addLabel(p,txt,x,y,z,cls='lbl'){const d=document.createElement('div');d.className=cls;const o=new CSS2DObject(d);o.position.set(x,y,z);p.add(o);o.userData.txt=txt;labels.push(o);return o;}
+function refreshLabels(){labels.forEach(o=>{const t=o.userData.txt;o.element.innerHTML=typeof t==='string'?t:t[S.lang];});}
+const tagged=[];function tag(o,t){o.userData.tag=t;tagged.push(o);}
+function applyVisibility(){const q=SEQ();tagged.forEach(o=>{const t=o.userData.tag;const v=(t.cyl!=='B'||q.cyl===2)&&(!t.sensor||t.sensor===S.sensorType);o.visible=v;o.traverse(ch=>{if(ch.isCSS2DObject)ch.visible=v;});});}
+
+// textures
+function stripeTex(){const c=document.createElement('canvas');c.width=128;c.height=4;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,128,0);
+ gr.addColorStop(0,'#000');gr.addColorStop(.38,'#000');gr.addColorStop(.5,'#fff');gr.addColorStop(.62,'#000');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,128,4);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+function combTex(){const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');g.fillStyle='#b8c2cc';g.fillRect(0,0,64,16);g.fillStyle='#5b6672';g.fillRect(40,0,24,16);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+const STRIPE=stripeTex(),COMB=combTex();
+
+// ---------- board / แผง ----------
+box(18.4,10.75,0.3,mat.frame,0,5.15,-0.18).userData.info='PLATE';
+const plate=box(17.6,5.55,0.12,mat.plate,0,7.47,0);plate.userData.info='PLATE';
+for(let y=4.95;y<10.2;y+=0.5)box(17.5,0.07,0.02,mat.slot,0,y,0.065);
+box(17.6,3.95,0.12,mat.elec,0,2.03,0).userData.info='PLATE';
+box(17.2,0.32,0.05,mat.alu,0,2.15,0.085);
+box(22,0.4,7,mat.table,0,-0.35,1.5);
+
+function duct(len,cx,cy,H,vertical){const g=new THREE.Group();g.position.set(cx,cy,0);if(vertical)g.rotation.z=Math.PI/2;scene.add(g);g.userData.info='DUCT';
+ const D=0.44;box(len,H,0.03,mat.duct,0,0,0.075,g);const wm=mat.duct.clone();const t=COMB.clone();t.needsUpdate=true;t.repeat.set(len/0.14,1);wm.map=t;
+ box(len,0.03,D,wm,0,H/2,0.06+D/2,g);box(len,0.03,D,wm,0,-H/2,0.06+D/2,g);const cv=box(len,H+0.03,0.02,mat.cover,0,0,0.06+D,g);cv.castShadow=false;return g;}
+duct(17.6,0,4.33,0.56,false);duct(17.6,0,9.83,0.45,false);duct(4.99,8.6,7.105,0.45,true);duct(17.6,0,0.28,0.38,false);
+
+const tubeGroup=new THREE.Group(),wireGroup=new THREE.Group();scene.add(tubeGroup,wireGroup);
+function roundedPath(pts,r){const path=new THREE.CurvePath();let prev=pts[0].clone();
+ for(let i=1;i<pts.length;i++){const p=pts[i];if(i<pts.length-1){const nx=pts[i+1];const d1=p.clone().sub(prev).normalize(),d2=nx.clone().sub(p).normalize();
+   const rr=Math.min(r,p.distanceTo(prev)/2,nx.distanceTo(p)/2);const a=p.clone().sub(d1.multiplyScalar(rr)),b=p.clone().add(d2.multiplyScalar(rr));
+   if(a.distanceTo(prev)>1e-4)path.add(new THREE.LineCurve3(prev.clone(),a));path.add(new THREE.QuadraticBezierCurve3(a,p.clone(),b));prev=b;}
+  else if(p.distanceTo(prev)>1e-4)path.add(new THREE.LineCurve3(prev.clone(),p.clone()));}return path;}
+const tubes=[],wires=[];
+function makeTube(pts,kind,t){const path=roundedPath(pts.map(p=>new THREE.Vector3(...p)),0.14);const len=path.getLength();
+ const tex=STRIPE.clone();tex.needsUpdate=true;tex.repeat.set(len/0.32,1);
+ const m=new THREE.MeshStandardMaterial({color:0x9cc7e6,roughness:.35,emissive:0x000000,emissiveMap:tex});
+ const o=new THREE.Mesh(new THREE.TubeGeometry(path,Math.max(20,Math.ceil(len*26)),0.05,10,false),m);o.castShadow=true;o.userData.info='TUBE';tubeGroup.add(o);
+ if(t)tag(o,t);tubes.push({mesh:o,mat:m,tex,kind});}
+function makeWire(pts,color,s,t,rad=0.022){const path=roundedPath(pts.map(p=>new THREE.Vector3(...p)),0.08);const len=path.getLength();
+ const m=new THREE.MeshStandardMaterial({color,roughness:.5,emissive:0x000000});
+ const o=new THREE.Mesh(new THREE.TubeGeometry(path,Math.max(16,Math.ceil(len*18)),rad,6,false),m);o.userData.info='WIRE';wireGroup.add(o);
+ if(t)tag(o,t);wires.push({mat:m,sig:s,color});}
+
+// ---------- 0Z1 service unit ----------
+const gauge={};
+(function(){const g=new THREE.Group();g.position.set(-7.55,8.2,0.45);scene.add(g);g.userData.info='0Z1';
+ rbox(0.4,0.42,0.42,0.04,mat.blue,-0.6,0,0,g);box(0.12,0.12,0.44,mat.yellow,-0.6,0.12,0,g);
+ rbox(0.6,0.62,0.5,0.05,mat.alu,0,0,0,g);cyl(0.16,0.16,0.22,mat.blue,0,0.42,0,g);
+ cylZ(0.23,0.23,0.08,mat.alu,0,0.02,0.29,g);
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#f8fafc';x.beginPath();x.arc(128,128,122,0,7);x.fill();
+ x.strokeStyle='#ef4444';x.lineWidth=14;x.beginPath();x.arc(128,128,100,(135+8*27)*Math.PI/180,(135+10*27)*Math.PI/180);x.stroke();
+ x.fillStyle='#0f172a';x.font='700 24px Arial';x.textAlign='center';x.textBaseline='middle';
+ for(let i=0;i<=10;i++){const a=(135+i*27)*Math.PI/180;x.fillRect(128+Math.cos(a)*104-2,128+Math.sin(a)*104-2,4,4);if(i%2===0)x.fillText(i,128+Math.cos(a)*78,128+Math.sin(a)*78);}
+ x.font='600 22px Arial';x.fillText('bar',128,190);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ const face=new THREE.Mesh(new THREE.CircleGeometry(0.21,40),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));face.position.set(0,0.02,0.335);g.add(face);
+ gauge.pivot=new THREE.Group();gauge.pivot.position.set(0,0.02,0.34);g.add(gauge.pivot);box(0.02,0.17,0.01,mat.red,0,0.075,0,gauge.pivot);
+ cyl(0.2,0.17,0.62,mat.glass,0,-0.65,0,g).castShadow=false;cyl(0.21,0.21,0.08,mat.alu,0,-0.36,0,g);cyl(0.04,0.04,0.14,mat.black,0,-1.02,0,g);
+ cylX(0.06,0.06,0.12,mat.alu,0.34,0,0,g);
+ addLabel(g,{th:'<b>0Z1</b> ชุดปรับปรุงคุณภาพลม',en:'<b>0Z1</b> Service unit'},0,0.9,0.1);})();
+// ---------- 0Z2 manifold ----------
+(function(){const g=new THREE.Group();scene.add(g);g.userData.info='0Z2';rbox(0.42,1.15,0.42,0.05,mat.alu,-5.9,5.42,0.45,g);
+ [5.4,5.0,5.8].forEach((y,i)=>{cylX(0.065,0.065,0.1,i<2?mat.blue:mat.black,-5.65,y,0.45,g);});cyl(0.065,0.065,0.1,mat.blue,-5.9,6.02,0.45,g);
+ addLabel(g,{th:'<b>0Z2</b> ท่อร่วมจ่ายลม',en:'<b>0Z2</b> Manifold'},-6.75,5.42,0.5);})();
+
+// ---------- cylinders ----------
+const CY={};
+function buildCylinder(k,x0,y){const g=new THREE.Group();scene.add(g);g.userData.info='CYL';g.userData.sid=k==='A'?'1A':'2A';if(k==='B')tag(g,{cyl:'B'});
+ const L=3.4,z=0.45;
+ box(0.26,0.95,0.05,mat.alu,x0+0.13,y,0.085,g);box(0.26,0.95,0.05,mat.alu,x0+L-0.13,y,0.085,g);
+ rbox(0.26,0.72,0.72,0.05,mat.alu,x0+0.13,y,z,g);rbox(0.26,0.72,0.72,0.05,mat.alu,x0+L-0.13,y,z,g);
+ for(const [dy,dz] of [[.27,.27],[.27,-.27],[-.27,.27],[-.27,-.27]])cylX(0.025,0.025,L-0.5,mat.chrome,x0+L/2,y+dy,z+dz,g,10);
+ cylX(0.3,0.3,L-0.5,mat.glass,x0+L/2,y,z,g,40).castShadow=false;
+ const mv=new THREE.Group();g.add(mv);const px=x0+0.35;
+ cylX(0.28,0.28,0.18,mat.blue,px,y,z,mv,32);const ring=add(new THREE.TorusGeometry(0.27,0.03,10,32),mat.orange,px,y,z,mv);ring.rotation.y=Math.PI/2;
+ cylX(0.08,0.08,3.4,mat.chrome,px+1.7,y,z,mv,20);const tip=px+3.4;
+ rbox(0.16,0.22,0.22,0.03,mat.alu,tip,y,z,mv);rbox(0.12,0.3,0.14,0.02,mat.yellow,tip,y+0.17,z,mv);
+ const fcN=k==='A'?['1V2','1V3']:['2V2','2V3'];
+ [[x0+0.15,-0.35],[x0+L-0.15,0.35]].forEach(([fx,lx],i)=>{const f=cyl(0.075,0.075,0.24,mat.black,fx,y-0.48,z,g);f.userData.info='FC';f.userData.sid=fcN[i];
+  cylZ(0.05,0.05,0.12,mat.blue,fx,y-0.48,z+0.12,g).userData.info='FC';addLabel(g,fcN[i],fx+lx,y-0.5,z+0.1,'lbl sm');});
+ addLabel(g,k==='A'?{th:'<b>1A</b> กระบอกสูบ A (สองทาง)',en:'<b>1A</b> Double-acting cylinder A'}:{th:'<b>2A</b> กระบอกสูบ B (สองทาง)',en:'<b>2A</b> Double-acting cylinder B'},x0+1.7,y+0.62,z);
+ CY[k]={mv,x0,y};}
+buildCylinder('A',-4.4,8.3);buildCylinder('B',2.0,8.3);
+
+// ---------- valves ----------
+const VAL={};
+function buildValve(k,id,x,y,coils){const g=new THREE.Group();scene.add(g);g.userData.info='VALVE';g.userData.sid=id;if(k==='B')tag(g,{cyl:'B'});
+ box(1.55,0.66,0.18,mat.alu,x,y,0.15,g);rbox(1.2,0.55,0.42,0.04,mat.dark,x,y,0.45,g);box(1.2,0.08,0.43,mat.blue,x,y+0.22,0.45,g);
+ const leds=[];[-1,1].forEach((s,i)=>{rbox(0.42,0.5,0.46,0.05,mat.black,x+s*0.82,y,0.45,g);leds[i]=led(0xffc400,x+s*0.82,y+0.13,0.69,g,0.04);
+  textPlane(coils[i],0.34,0.13,{bg:null,fg:'#e2e8f0',size:.8},x+s*0.82,y-0.08,0.685,g);cylZ(0.05,0.05,0.04,mat.blue,x+s*0.45,y+0.06,0.68,g);});
+ box(0.56,0.14,0.01,mat.black,x,y-0.1,0.665,g);
+ const ind=box(0.2,0.1,0.02,new THREE.MeshStandardMaterial({color:0x22d3ee,emissive:0x0891b2,emissiveIntensity:.8}),x+0.14,y-0.1,0.672,g);
+ textPlane(id+'  5/2',0.62,0.13,{bg:null,fg:'#cbd5e1',size:.8},x,y+0.07,0.666,g);
+ [[-0.25,'4'],[0.25,'2']].forEach(([dx,n])=>{cyl(0.06,0.06,0.14,mat.alu,x+dx,y+0.345,0.45,g);textPlane(n,0.12,0.1,{bg:null,size:.9},x+dx,y+0.22,0.666,g);});
+ cyl(0.06,0.06,0.12,mat.alu,x,y-0.335,0.45,g);
+ [[-0.35,'5'],[0,'1'],[0.35,'3']].forEach(([dx,n])=>textPlane(n,0.12,0.1,{bg:null,fg:'#94a3b8',size:.9},x+dx,y-0.22,0.666,g));
+ [-0.35,0.35].forEach(dx=>{const s=cyl(0.065,0.065,0.24,mat.bronze,x+dx,y-0.395,0.45,g);s.userData.info='SIL';});
+ addLabel(g,{th:`<b>${id}</b> วาล์ว 5/2 โซลินอยด์คู่`,en:`<b>${id}</b> 5/2 double-solenoid valve`},x+(k==='A'?-1.95:1.95),y,0.6);
+ VAL[k]={leds,ind,x};}
+buildValve('A','1V1',-2.7,6.1,['1M1','1M2']);buildValve('B','2V1',3.7,6.1,['2M1','2M2']);
+
+// ---------- sensors ----------
+const SENS=[{id:'1S1',k:'A',w:0},{id:'1S2',k:'A',w:1},{id:'2S1',k:'B',w:0},{id:'2S2',k:'B',w:1}];
+const LS=[],PX=[];
+SENS.forEach((s,i)=>{const c=CY[s.k],y=c.y,z=0.45;
+ {const x=c.x0+3.75+s.w*2;const g=new THREE.Group();scene.add(g);g.userData.info='LS';g.userData.sid=s.id;tag(g,{cyl:s.k,sensor:'LS'});
+  box(0.26,0.3,0.24,mat.alu,x,y+0.82,0.18,g);rbox(0.3,0.4,0.3,0.04,mat.dark,x,y+0.82,z,g);rbox(0.31,0.08,0.31,0.02,mat.blue,x,y+1.0,z,g);
+  const piv=new THREE.Group();piv.position.set(x,y+0.62,z);g.add(piv);box(0.04,0.26,0.05,mat.alu,0,-0.13,0,piv);cylZ(0.055,0.055,0.07,mat.black,0,-0.26,0,piv);
+  const l=led(0xff3b30,x+0.09,y+0.9,z+0.155,g,0.035);addLabel(g,s.id,x,y+1.22,z,'lbl sm');LS.push({id:s.id,piv,led:l,dir:s.w?1:-1});
+  const ox=(i-1.5)*0.07,zi=0.2+(i%2)*0.1,oy2=(i-3.5)*0.055,xt=7.15+i*0.19;
+  makeWire([[x,y+1.04,z],[x,9.45,z],[x,9.45,zi],[x,9.83+ox,zi],[8.6+ox,9.83+ox,zi],[8.6+ox,4.33+oy2,zi],[xt,4.33+oy2,zi],[xt,3.8,zi]],0x22272e,s.id,{cyl:s.k,sensor:'LS'});}
+ {const x=c.x0+0.35+s.w*2;const g=new THREE.Group();scene.add(g);g.userData.info='PX';g.userData.sid=s.id;tag(g,{cyl:s.k,sensor:'PX'});
+  rbox(0.36,0.09,0.14,0.03,mat.dark,x,y+0.345,z,g);box(0.1,0.1,0.15,mat.blue,x+0.13,y+0.35,z,g);
+  const l=led(0xffd000,x-0.12,y+0.395,z+0.04,g,0.032);addLabel(g,s.id,x,y+0.62,z,'lbl sm');PX.push({id:s.id,led:l});
+  const ox=(i-1.5)*0.07,zi=0.2+(i%2)*0.1,oy2=(i-3.5)*0.055,xt=7.15+i*0.19;
+  makeWire([[x,y+0.39,z],[x,9.45,z],[x,9.45,zi],[x,9.83+ox,zi],[8.6+ox,9.83+ox,zi],[8.6+ox,4.33+oy2,zi],[xt,4.33+oy2,zi],[xt,3.8,zi]],0x22272e,s.id,{cyl:s.k,sensor:'PX'});}
+});
+
+// ---------- tubes (pneumatic power circuit) ----------
+const z=0.45;
+makeTube([[-9.2,8.2,z],[-8.35,8.2,z]],'S');
+makeTube([[-7.2,8.2,z],[-5.9,8.2,z],[-5.9,6.02,z]],'S');
+makeTube([[-5.67,5.4,z],[-2.7,5.4,z],[-2.7,5.72,z]],'SA');
+makeTube([[-5.67,5.0,z],[3.7,5.0,z],[3.7,5.72,z]],'SB',{cyl:'B'});
+makeTube([[-2.95,6.41,z],[-2.95,7.0,z],[-4.25,7.0,z],[-4.25,7.72,z]],'A4');
+makeTube([[-2.45,6.41,z],[-2.45,7.25,z],[-1.15,7.25,z],[-1.15,7.72,z]],'A2');
+makeTube([[3.45,6.41,z],[3.45,7.0,z],[2.15,7.0,z],[2.15,7.72,z]],'B4',{cyl:'B'});
+makeTube([[3.95,6.41,z],[3.95,7.25,z],[5.25,7.25,z],[5.25,7.72,z]],'B2',{cyl:'B'});
+
+// ---------- solenoid wires ----------
+[['1M1',-3.52,'A'],['1M2',-1.88,'A'],['2M1',2.88,'B'],['2M2',4.52,'B']].forEach(([n,cx,k],j)=>{const i=4+j,oy2=(i-3.5)*0.055,zi=0.2+(i%2)*0.1,xt=7.15+i*0.19;
+ makeWire([[cx,5.88,0.7],[cx,4.8,0.7],[cx,4.8,zi],[cx,4.33+oy2,zi],[xt,4.33+oy2,zi],[xt,3.8,zi]],0x22272e,n,k==='B'?{cyl:'B'}:null);});
+
+// ---------- electrical modules ----------
+function module(x,w,title,info,lbl){const g=new THREE.Group();g.position.set(x,2.15,0);scene.add(g);g.userData.info=info;
+ rbox(w-0.1,3.2,0.34,0.05,mat.module,0,0,0.25,g);textPlane(title,w-0.25,0.3,{bg:'#0091dc',size:.55},0,1.38,0.425,g);
+ if(lbl)addLabel(g,lbl,0,1.75,0.45);return g;}
+const PSU=module(-7.6,1.8,'24 V DC POWER','PSU',{th:'แหล่งจ่ายไฟ 24 V DC',en:'24 V DC power supply'});
+const psuLcd=lcd(1.2,0.45,0,0.6,0.425,PSU);const psuLed=led(0x22c55e,0,0.05,0.44,PSU,0.06);
+[[-0.35,mat.red,'+24V'],[0.35,mat.dark,'0V']].forEach(([dx,m,t])=>{for(let r=0;r<3;r++)cylZ(0.08,0.08,0.06,dx<0?mat.red:new THREE.MeshStandardMaterial({color:0x2563eb}),dx,-0.5-r*0.32,0.44,PSU);
+ textPlane(t,0.5,0.14,{bg:null,fg:'#334155',size:.8},dx,-0.25,0.426,PSU);});
+
+const BTN=module(-5.4,2.2,'SIGNAL INPUT','BTN',{th:'ชุดปุ่มกด (สัญญาณอินพุต)',en:'Signal input (pushbuttons)'});
+const BTN3D={};
+[['S1',-0.6,mat.green,'START'],['S2',0,mat.red,'STOP'],['S3',0.6,mat.yellow,'RESET']].forEach(([n,dx,m,t])=>{cylZ(0.2,0.2,0.06,mat.alu,dx,0.6,0.44,BTN);
+ const cap=cylZ(0.15,0.15,0.12,m,dx,0.6,0.5,BTN);cap.userData.btn=n;cap.userData.info='BTN';BTN3D[n]={cap,z0:0.5};
+ textPlane(n+' '+t,0.56,0.14,{bg:null,fg:'#1e293b',size:.75},dx,0.28,0.426,BTN);});
+cylZ(0.42,0.42,0.04,mat.yellow,0,-0.6,0.43,BTN);const es=cylZ(0.3,0.26,0.16,mat.red,0,-0.6,0.53,BTN);es.userData.btn='ESTOP';es.userData.info='BTN';BTN3D.ESTOP={cap:es,z0:0.53};
+textPlane('EMERGENCY STOP',1.2,0.14,{bg:null,fg:'#1e293b',size:.75},0,-1.18,0.426,BTN);
+
+const RLED={};
+[['K0','K1','K2'],['K3','K4','K5'],['K6','K7','K8']].forEach((names,mi)=>{const g=module(-3.0+mi*2.4,2.2,'RELAY '+names[0]+'–'+names[2],'REL',{th:'โมดูลรีเลย์ 3 ตัว',en:'Relay module, 3-fold'});
+ names.forEach((n,i)=>{const dx=(i-1)*0.62;rbox(0.46,0.62,0.3,0.04,mat.glass,dx,0.62,0.55,g).castShadow=false;cyl(0.11,0.11,0.32,mat.copper,dx,0.62,0.55,g);
+  box(0.46,0.12,0.3,mat.black,dx,0.25,0.55,g);RLED[n]=led(0xff2d55,dx,0.05,0.44,g,0.05);textPlane(n,0.4,0.16,{bg:'#1e293b',size:.75},dx,-0.2,0.426,g);
+  for(let r=0;r<3;r++)for(let c=0;c<2;c++)cylZ(0.045,0.045,0.05,r===0?mat.red:mat.dark,dx-0.11+c*0.22,-0.5-r*0.3,0.44,g);});});
+
+const TIM=module(3.9,1.8,'TIMER T1','TIM',{th:'รีเลย์หน่วงเวลา T1 (On-delay)',en:'Time relay T1 (on-delay)'});
+const timLcd=lcd(1.3,0.5,0,0.6,0.425,TIM);const timLed=led(0xa855f7,-0.45,0.05,0.44,TIM,0.05);cylZ(0.18,0.18,0.12,mat.dark,0.3,0.05,0.48,TIM);
+for(let r=0;r<3;r++)for(let c=0;c<3;c++)cylZ(0.045,0.045,0.05,r===0?mat.red:mat.dark,-0.4+c*0.4,-0.5-r*0.3,0.44,TIM);
+const CNT=module(5.9,1.8,'COUNTER C1','CNT',{th:'ตัวนับค่าตั้ง C1',en:'Preset counter C1'});
+const cntLcd=lcd(1.3,0.5,0,0.6,0.425,CNT);const cntLed=led(0xfacc15,-0.45,0.05,0.44,CNT,0.05);cylZ(0.12,0.12,0.1,mat.yellow,0.3,0.05,0.47,CNT);
+for(let r=0;r<3;r++)for(let c=0;c<3;c++)cylZ(0.045,0.045,0.05,r===0?mat.red:mat.dark,-0.4+c*0.4,-0.5-r*0.3,0.44,CNT);
+const X1=module(7.8,1.6,'I/O  X1','X1',{th:'ขั้วต่อ I/O X1',en:'I/O terminal X1'});
+const XCH=['1S1','1S2','2S1','2S2','1M1','1M2','2M1','2M2'],XLED={};
+XCH.forEach((n,i)=>{const yy=0.95-i*0.3;XLED[n]=led(i<4?0x22c55e:0xffc400,-0.55,yy,0.44,X1,0.04);textPlane(n,0.42,0.16,{bg:null,fg:'#1e293b',size:.8},-0.18,yy,0.426,X1);
+ cylZ(0.045,0.045,0.05,mat.dark,0.25,yy,0.44,X1);cylZ(0.045,0.045,0.05,mat.dark,0.48,yy,0.44,X1);});
+
+// power bus (bottom duct)
+makeWire([[-7.85,0.55,0.18],[-7.85,0.22,0.18],[7.6,0.22,0.18]],0xdc2626,'PWR',null,0.03);
+makeWire([[-7.35,0.55,0.32],[-7.35,0.34,0.32],[8.1,0.34,0.32]],0x2563eb,'PWR',null,0.03);
+[-5.4,-3.0,-0.6,1.8,3.9,5.9,7.8].forEach(x=>{makeWire([[x-0.25,0.55,0.18],[x-0.25,0.22,0.18]],0xdc2626,'PWR',null,0.03);makeWire([[x+0.25,0.55,0.32],[x+0.25,0.34,0.32]],0x2563eb,'PWR',null,0.03);});
+
+addLabel(scene,{th:I18N.th.zonePn,en:I18N.en.zonePn},-4.8,10.6,0.3,'zone pn');
+addLabel(scene,{th:I18N.th.zoneEl,en:I18N.en.zoneEl},-6.3,4.33,0.7,'zone el');
+
+/* =====================================================================
+   5) TOOLTIP INFO
+   ===================================================================== */
+const INFO={
+ PLATE:{th:['แผงทดลอง','ส่วนบน: แผ่นอะลูมิเนียมมีร่องสำหรับวงจรลม • ส่วนล่าง: ราง DIN สำหรับโมดูลไฟฟ้า'],en:['Training panel','Top: slotted aluminium profile plate for pneumatics • Bottom: DIN-rail electrical modules']},
+ '0Z1':{th:['0Z1 ชุดปรับปรุงคุณภาพลม + วาล์วเปิด-ปิด','กรองฝุ่นและน้ำ ปรับความดันใช้งาน ~6 bar มีเกจแสดงความดัน'],en:['0Z1 Service unit with on-off valve','Filters dirt/water, regulates pressure to ~6 bar, with gauge']},
+ '0Z2':{th:['0Z2 ท่อร่วมกระจายลม','แจกจ่ายลมอัดไปยังวาล์วแต่ละตัว'],en:['0Z2 Manifold','Distributes compressed air to each valve']},
+ VALVE:{th:['วาล์ว 5/2 ทาง โซลินอยด์คู่','คอยล์ M1 → ลมออกพอร์ต 4 (ยืด) • คอยล์ M2 → พอร์ต 2 (หด) • มีหน่วยความจำ ค้างตำแหน่งเมื่อไม่มีไฟ • LED เหลือง = คอยล์ทำงาน'],en:['5/2-way double-solenoid valve','Coil M1 → port 4 (extend) • Coil M2 → port 2 (retract) • Memory: holds position without signal • Yellow LED = coil on']},
+ FC:{th:['วาล์วควบคุมอัตราไหลทางเดียว','ปรับความเร็วกระบอกสูบโดยหรี่ลมขาออก (Meter-out)'],en:['One-way flow control valve','Sets cylinder speed by throttling exhaust air (meter-out)']},
+ CYL:{th:['กระบอกสูบทำงานสองทาง','ลูกสูบมีแหวนแม่เหล็ก (สีส้ม) สำหรับพร็อกซิมิตี้เซนเซอร์ • ปลายก้านมีลูกเบี้ยวสีเหลืองกดลิมิตสวิตช์'],en:['Double-acting cylinder','Piston carries a magnet ring (orange) for proximity sensors • Yellow cam on rod end actuates limit switches']},
+ LS:{th:['ลิมิตสวิตช์ไฟฟ้า (ก้านลูกกลิ้ง)','หน้าสัมผัส NO ปิดเมื่อลูกเบี้ยวกดก้าน • LED แดง = ถูกกด'],en:['Electrical limit switch (roller lever)','NO contact closes when the cam presses the lever • Red LED = actuated']},
+ PX:{th:['พร็อกซิมิตี้เซนเซอร์แม่เหล็ก','ตรวจจับแหวนแม่เหล็กของลูกสูบผ่านผนังกระบอกสูบ ไม่ต้องสัมผัส • 3 สาย PNP'],en:['Magnetic proximity sensor','Detects the piston magnet through the barrel, contact-free • 3-wire PNP']},
+ SIL:{th:['ตัวเก็บเสียง','ลดเสียงลมระบายออกที่พอร์ต 3 และ 5'],en:['Silencer','Muffles exhaust air at ports 3 and 5']},
+ PSU:{th:['แหล่งจ่ายไฟ 24 V DC','จ่ายไฟให้วงจรควบคุมทั้งหมด (แดง +24 V / น้ำเงิน 0 V)'],en:['24 V DC power supply','Supplies the control circuit (red +24 V / blue 0 V)']},
+ BTN:{th:['ชุดปุ่มกด','S1 START • S2 STOP (หยุดเมื่อจบรอบ) • S3 รีเซ็ตตัวนับ • ปุ่มหยุดฉุกเฉิน — คลิกได้!'],en:['Signal input','S1 START • S2 STOP (end of cycle) • S3 counter reset • Emergency stop — clickable!']},
+ REL:{th:['โมดูลรีเลย์','รีเลย์ลำดับขั้น K • LED แดง = รีเลย์ทำงาน'],en:['Relay module','Step relays K • Red LED = energised']},
+ TIM:{th:['รีเลย์หน่วงเวลา T1','แบบ On-delay: หน้าสัมผัสต่อเมื่อคอยล์ได้ไฟครบเวลาที่ตั้ง'],en:['Time relay T1','On-delay: contact closes after the coil has been energised for the set time']},
+ CNT:{th:['ตัวนับค่าตั้ง C1','นับขอบขาขึ้นของ 2S2 • ครบค่าตั้งหน้าสัมผัสเปลี่ยนสถานะ • S3 รีเซ็ต'],en:['Preset counter C1','Counts rising edges of 2S2 • switches at preset • S3 resets']},
+ X1:{th:['ขั้วต่อ I/O X1','จุดรวมสายสัญญาณจากเซนเซอร์และไปคอยล์โซลินอยด์ พร้อม LED'],en:['I/O terminal X1','Junction for sensor and solenoid wiring with LEDs']},
+ DUCT:{th:['รางเก็บสายไฟ','จัดสายไฟให้เป็นระเบียบ แยกจากท่อลม'],en:['Cable duct','Keeps wiring tidy and separate from tubing']},
+ TUBE:{th:['ท่อลม PUN 4 มม.','สีฟ้าเข้ม = มีแรงดัน • แถบวิ่ง = ลมไหล'],en:['PUN tubing 4 mm','Dark blue = pressurised • Moving stripes = air flow']},
+ WIRE:{th:['สายไฟ','สายสัญญาณเรืองแสงส้มเมื่อมีไฟ 24 V'],en:['Wire','Signal wire glows orange when live (24 V)']}
+};
+
+/* =====================================================================
+   6) UPDATE 3D
+   ===================================================================== */
+function update3D(dt){
+ const pw=!S.estop;
+ for(const k of ['A','B'])CY[k].mv.position.x=S.cyl[k].pos*2;
+ for(const k of ['A','B']){const v=VAL[k];setLed(v.leds[0],S.coil[k==='A'?'1M1':'2M1']);setLed(v.leds[1],S.coil[k==='A'?'1M2':'2M2']);
+  v.ind.position.x=THREE.MathUtils.lerp(v.ind.position.x,v.x+(S.valve[k]===1?-0.14:0.14),Math.min(1,dt*12));}
+ LS.forEach(s=>{const on=S.sensors[s.id];s.piv.rotation.z=THREE.MathUtils.lerp(s.piv.rotation.z,on?0.45*s.dir:0,Math.min(1,dt*14));setLed(s.led,on);});
+ PX.forEach(s=>setLed(s.led,pw&&S.sensors[s.id]));
+ const mv=k=>Math.abs(S.cyl[k].vel)>1e-3;
+ tubes.forEach(t=>{let press=S.air,flow=0;
+  if(t.kind==='S')flow=(mv('A')||mv('B'))?1:0;else if(t.kind==='SA')flow=mv('A')?1:0;else if(t.kind==='SB')flow=mv('B')?1:0;
+  else{const k=t.kind[0],side=t.kind[1]==='4'?1:-1;press=S.air&&S.valve[k]===side;if(mv(k))flow=press?1:-1;}
+  t.mat.color.setHex(press?0x1e9cf0:0xa9cde9);
+  if(flow&&S.showFlow){t.mat.emissive.setHex(press?0xa5f3fc:0x94a3b8);t.tex.offset.x-=flow*dt*1.8;}else t.mat.emissive.setHex(0x000000);});
+ wires.forEach(w=>{if(w.sig==='PWR'){w.mat.emissive.setHex(pw?w.color:0);w.mat.emissiveIntensity=0.35;return;}
+  const on=pw&&(w.sig in S.sensors?S.sensors[w.sig]:S.coil[w.sig]);w.mat.emissive.setHex(on?0xff9d00:0);w.mat.emissiveIntensity=on?1.2:0;});
+ for(const n in RLED)setLed(RLED[n],!!S.relay[n]);
+ XCH.forEach(n=>setLed(XLED[n],pw&&(n in S.sensors?S.sensors[n]:S.coil[n])));
+ setLed(psuLed,pw);psuLcd.draw(pw?'24.0 V':'-- V',pw?'DC OUTPUT ON':'E-STOP',pw?'#5eead4':'#f87171');
+ setLed(timLed,S.timer.coil);timLcd.draw(`${S.timer.acc.toFixed(1)} s`,`SET ${S.timer.preset.toFixed(1)} s`,S.timer.done?'#fde047':'#5eead4');
+ setLed(cntLed,S.counter.done);cntLcd.draw(`${S.counter.count} / ${S.counter.preset}`,S.counter.done?'DONE':'COUNT',S.counter.done?'#fde047':'#5eead4');
+ gauge.pivot.rotation.z=(135-27*Math.max(0,S.gauge))*Math.PI/180;
+ for(const n of ['S1','S2','S3']){const b=BTN3D[n];b.cap.position.z=THREE.MathUtils.lerp(b.cap.position.z,b.z0-(S.btn[n]?0.05:0),0.5);}
+ BTN3D.ESTOP.cap.position.z=BTN3D.ESTOP.z0-(S.estop?0.06:0);
+}
+
+/* =====================================================================
+   7) UI: ladder, diagram, exercise, I/O
+   ===================================================================== */
+const T=()=>I18N[S.lang];
+const codeHTML=q=>q.steps.map(a=>`<i class="${a==='T'?'cT':'c'+a[0]}">${a==='T'?'⏱ T1':a.replace('-','−')}</i>`).join('')+(q.counter?'<i class="cC">#C1</i>':'');
+const trigger=(q,i)=>i===0?(q.counter?'S1→K0':'S1')+' · 1S1'+(q.cyl===2?' · 2S1':''):ACT[q.steps[i-1]].confirm;
+function renderSeqList(){document.getElementById('seqList').innerHTML=SEQS.map((q,i)=>`<button class="seq ${i===S.seqIdx?'on':''}" data-i="${i}"><span class="n">${i+1}</span><span><span class="code">${codeHTML(q)}</span><small>${q.name[S.lang]}</small></span></button>`).join('');
+ document.querySelectorAll('.seq').forEach(b=>b.onclick=()=>selectSeq(+b.dataset.i));}
+const EQUIP=[['0Z1',{th:'ชุดปรับปรุงคุณภาพลมพร้อมวาล์วเปิด-ปิด',en:'Service unit with on-off valve'},1],['0Z2',{th:'ท่อร่วมกระจายลม',en:'Manifold'},1],
+ ['1A, 2A',{th:'กระบอกสูบทำงานสองทาง',en:'Double-acting cylinder'},2],['1V1, 2V1',{th:'วาล์ว 5/2 ทาง โซลินอยด์คู่',en:'5/2-way double-solenoid valve'},2],
+ ['1V2…2V3',{th:'วาล์วควบคุมอัตราไหลทางเดียว',en:'One-way flow control valve'},4],['1S1…2S2',{th:'ลิมิตสวิตช์ไฟฟ้า (ก้านลูกกลิ้ง)',en:'Limit switch, electrical (roller lever)'},4],
+ ['1S1…2S2',{th:'พร็อกซิมิตี้เซนเซอร์แม่เหล็ก',en:'Proximity sensor, magnetic'},4],['—',{th:'แหล่งจ่ายไฟ 24 V DC',en:'Power supply 24 V DC'},1],
+ ['S1–S3',{th:'ชุดปุ่มกดสัญญาณอินพุต',en:'Signal input, electrical'},1],['K0–K8',{th:'โมดูลรีเลย์ 3 ตัว',en:'Relay, 3-fold'},3],
+ ['T1',{th:'รีเลย์หน่วงเวลา',en:'Time relay'},1],['C1',{th:'ตัวนับค่าตั้ง',en:'Preset counter'},1],['X1',{th:'ขั้วต่อ I/O, รางสาย, ท่อ PUN 4 มม., สายไฟ',en:'I/O terminal, ducts, PUN 4 mm tubing, cables'},1]];
+function renderEx(){const q=SEQ(),L=S.lang,t=T();let h=`<div class="exHead"><span class="num">${S.seqIdx+1}</span><div><div class="code">${codeHTML(q)}</div><h2>${q.name[L]}</h2></div></div>`;
+ h+=`<div class="card"><h4>🏭 ${t.app}</h4><p>${q.app[L]}</p></div>`;
+ h+=`<div class="card"><h4>🔢 ${t.howTo}</h4><ol class="steps">${q.steps.map((a,i)=>`<li data-s="${i+1}"><b>${a==='T'?'T1':a.replace('-','−')}</b> ${ACT_TXT[a][L]}${a==='T'?` (${S.timer.preset}s)`:''} <span class="trg">← ${trigger(q,i)}</span></li>`).join('')}</ol></div>`;
+ if(q.note)h+=`<div class="card warn"><h4>⚠️ ${t.note}</h4><p>${q.note[L]}</p></div>`;
+ h+=`<div class="card"><h4>🧠 ${t.method}</h4><p>${t.methodTxt}</p></div>`;
+ h+=`<div class="card"><h4>❓ ${t.qs}</h4>${q.qs[L].map(([a,b],i)=>`<details><summary>${i+1}. ${a}</summary><p>${b}</p></details>`).join('')}</div>`;
+ h+=`<div class="card"><h4>🧪 ${t.tryIt}</h4><p>${t.tryTxt}</p></div>`;
+ h+=`<details class="card"><summary>📦 ${t.equip}</summary><table class="eq"><tr><th>${t.colId}</th><th>${t.colName}</th><th>${t.colQty}</th></tr>${EQUIP.map(([a,b,c])=>`<tr><td>${a}</td><td>${b[L]}</td><td>${c}</td></tr>`).join('')}</table></details>`;
+ document.getElementById('t-ex').innerHTML=h;}
+let ladderRefs=[],coilEls=[];
+function coilDesc(r){if(r.kind==='T')return S.timer.preset+' s';if(r.kind==='C')return '+1 → '+S.counter.preset;if(r.kind==='CR')return 'RESET';return r.desc.replace('-','−');}
+function renderLadder(){const W=600,cw=50,rowH=34,cx=W-84;let y=24;const o=[];ladderRefs=[];
+ rungs.forEach((r,ri)=>{const rows=Math.max(1,r.par.length),yc=y+24;let x=44,k=0;
+  const C=(c,xx,yy)=>{const id=`lc${ri}_${k++}`;ladderRefs.push({id,c});return `<g id="${id}" class="ct"><path d="M${xx} ${yy}H${xx+18}M${xx+18} ${yy-10}V${yy+10}M${xx+32} ${yy-10}V${yy+10}M${xx+32} ${yy}H${xx+cw}${c.nc?`M${xx+13} ${yy+11}L${xx+37} ${yy-11}`:''}"/><text x="${xx+25}" y="${yy-14}">${c.n}</text></g>`;};
+  o.push(`<text class="rn" x="6" y="${yc+4}">${ri+1}</text><path class="w" d="M30 ${yc}H${x}"/>`);
+  r.pre.forEach(c=>{o.push(C(c,x,yc));x+=cw;});
+  if(r.par.length){const xs=x,ml=Math.max(...r.par.map(p=>p.length)),xe=xs+ml*cw;
+   r.par.forEach((p,j)=>{const yy=yc+j*rowH;let xx=xs;p.forEach(c=>{o.push(C(c,xx,yy));xx+=cw;});if(xx<xe)o.push(`<path class="w" d="M${xx} ${yy}H${xe}"/>`);});
+   if(rows>1)o.push(`<path class="w" d="M${xs} ${yc}V${yc+(rows-1)*rowH}M${xe} ${yc}V${yc+(rows-1)*rowH}"/>`);x=xe;}
+  r.post.forEach(c=>{o.push(C(c,x,yc));x+=cw;});
+  o.push(`<path class="w" d="M${x} ${yc}H${cx-16}M${cx+16} ${yc}H${W-30}"/>`);
+  const shape=(r.kind==='K'||r.kind==='Y')?`<circle cx="${cx}" cy="${yc}" r="15"/>`:`<rect x="${cx-17}" y="${yc-12}" width="34" height="24" rx="4"/>`;
+  o.push(`<g id="ly${ri}" class="cl">${shape}<text x="${cx}" y="${yc+4}">${r.kind==='CR'?'C1':r.coil}</text></g><text class="d" x="${cx}" y="${yc+29}">${coilDesc(r)}</text>`);
+  y+=22+rows*rowH+8;});
+ const H=y+8;
+ document.getElementById('ladder').innerHTML=`<svg class="lad" viewBox="0 0 ${W} ${H}"><path class="rail p" d="M30 18V${H-4}"/><path class="rail m" d="M${W-30} 18V${H-4}"/><text x="30" y="12" style="fill:#f87171">+24 V</text><text x="${W-30}" y="12" style="fill:#60a5fa">0 V</text>${o.join('')}</svg>`;
+ ladderRefs.forEach(rf=>rf.el=document.getElementById(rf.id));coilEls=rungs.map((_,i)=>document.getElementById('ly'+i));
+ document.getElementById('ladCap').innerHTML=S.sensorType==='LS'?T().ladCapLS:T().ladCapPX;}
+function renderDiagram(){const q=SEQ(),st=q.steps,n=st.length,cyls=q.cyl===2?['A','B']:['A'];const W=600,Lm=70,colW=(W-Lm-24)/n,rowH=80,top=40;
+ const P={A:[0],B:[0]};st.forEach(a=>{for(const c of ['A','B']){let v=P[c][P[c].length-1];if(ACT[a].cyl===c)v=ACT[a].dir>0?1:0;P[c].push(v);}});
+ const as=activeStep(),H=top+cyls.length*rowH+44;let s='';
+ if(as>0)s+=`<rect class="hl" x="${Lm+(as-1)*colW}" y="${top-10}" width="${colW}" height="${cyls.length*rowH}" rx="6"/>`;
+ for(let i=0;i<=n;i++){const x=Lm+i*colW;s+=`<line class="gr" x1="${x}" y1="${top-10}" x2="${x}" y2="${top+cyls.length*rowH-10}"/><text x="${x}" y="${top-16}">${i===n?(n+1)+'=1':i+1}</text>`;}
+ let frac=0;if(as>0){const a=st[as-1];frac=a==='T'?S.timer.acc/S.timer.preset:(ACT[a].dir>0?S.cyl[ACT[a].cyl].pos:1-S.cyl[ACT[a].cyl].pos);}
+ cyls.forEach((c,ci)=>{const y0=top+ci*rowH,yp=v=>y0+(1-v)*46+4,col=c==='A'?'#22d3ee':'#fb923c';
+  s+=`<text x="22" y="${y0+30}" style="font-size:13px;fill:${col}">${c==='A'?'1A':'2A'}</text><text x="${Lm-10}" y="${yp(1)+4}">1</text><text x="${Lm-10}" y="${yp(0)+4}">0</text>`;
+  s+=`<polyline points="${P[c].map((v,i)=>`${Lm+i*colW},${yp(v)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  if(as>0)s+=`<circle cx="${Lm+(as-1+Math.min(1,frac))*colW}" cy="${yp(S.cyl[c].pos)}" r="7" fill="#fff" stroke="${col}" stroke-width="3"/>`;});
+ st.forEach((a,i)=>{const x=Lm+(i+0.5)*colW,yb=top+cyls.length*rowH;
+  s+=`<text x="${x}" y="${yb+2}" style="fill:${a==='T'?'#c4b5fd':'#e2e8f0'};font-size:12px">${a==='T'?'⏱ T1 '+S.timer.preset+'s':a.replace('-','−')}</text><text x="${x}" y="${yb+20}" style="fill:#94a3b8;font-size:10px">${trigger(q,i)}</text>`;});
+ s+=`<text x="${Lm-36}" y="${top+cyls.length*rowH+20}" style="fill:#94a3b8;font-size:10px">${T().signal}</text>`;
+ if(q.counter)s+=`<text x="${W-80}" y="${top-24}" style="fill:#fde047">C1 = ${S.counter.count}/${S.counter.preset}</text>`;
+ document.getElementById('diagram').innerHTML=`<svg class="dia" viewBox="0 0 ${W} ${H}">${s}</svg>`;document.getElementById('diaCap').textContent=T().diaCap;}
+function renderIO(){const q=SEQ(),t=T(),pw=!S.estop;const chip=(n,on,cls='')=>`<span class="io ${cls} ${on?'on':''}">${n}</span>`;
+ const sens=['1S1','1S2','2S1','2S2'].filter(n=>q.cyl===2||n[0]==='1');const coils=['1M1','1M2','2M1','2M2'].filter(n=>q.cyl===2||n[0]==='1');
+ const used=rungs.filter(r=>r.kind==='K').map(r=>r.coil);
+ let h=`<h4>${t.ioSens} — ${S.sensorType==='LS'?t.limit:t.prox}</h4><div class="io-g">${sens.map(n=>chip(n,S.sensors[n]&&(pw||S.sensorType==='LS'))).join('')}</div>`;
+ h+=`<h4>${t.ioBtn}</h4><div class="io-g">${chip('S1 START',S.btn.S1)}${chip('S2 STOP',S.btn.S2)}${chip('S3 RESET',S.btn.S3)}${chip('E-STOP',S.estop)}</div>`;
+ h+=`<h4>${t.ioCoil}</h4><div class="io-g">${coils.map(n=>chip(n,S.coil[n],'y')).join('')}</div>`;
+ h+=`<h4>${t.ioRel}</h4><div class="io-g">${used.map(n=>chip(n,S.relay[n])).join('')}</div>`;
+ if(q.steps.includes('T'))h+=`<h4>${t.ioTim}</h4><div class="io-g">${chip(`T1 ${S.timer.acc.toFixed(1)}/${S.timer.preset}s`,S.timer.done,'y')}</div>`;
+ if(q.counter)h+=`<h4>${t.ioCnt}</h4><div class="io-g">${chip(`C1 ${S.counter.count}/${S.counter.preset}`,S.counter.done,'y')}</div>`;
+ h+=`<div class="card"><h4>🔌 ${t.wiring}</h4><p>${S.sensorType==='LS'?t.wireLS:t.wirePX}</p></div>`;
+ document.getElementById('io').innerHTML=h;}
+function renderLegend(){const t=T();document.getElementById('legend').innerHTML=`<div><span style="background:#1e9cf0"></span>${t.lgPress}</div><div><span style="background:#a9cde9"></span>${t.lgExh}</div><div><span style="background:#ff9d00"></span>${t.lgSig}</div><div><span style="background:#dc2626"></span>${t.lgP24} &nbsp; <span style="background:#2563eb"></span>${t.lgP0}</div>`;}
+function updateStatus(){const q=SEQ(),t=T(),el=document.getElementById('status'),as=activeStep();let msg,cls='';
+ if(S.estop){msg='⛔ '+t.estopOn;cls='bad';}else if(!S.air){msg='💨 '+t.airOff;cls='bad';}
+ else if(S.conflict.A||S.conflict.B){msg='⚠️ '+t.conflict;cls='bad';}
+ else if(as>0){const a=q.steps[as-1];msg=`▶ ${t.step} ${as}/${q.steps.length}: ${ACT_TXT[a][S.lang]}${a==='T'?` (${S.timer.acc.toFixed(1)}/${S.timer.preset}s)`:''} — ${t.wait} ${ACT[a].confirm}`;cls='run';
+  if(q.counter)msg+=` • C1 ${S.counter.count}/${S.counter.preset}`;}
+ else if(q.counter&&S.counter.done){msg='✅ '+t.countDone;}
+ else if(!isHome()){msg='⚠️ '+t.notHome;cls='bad';}else msg='✅ '+t.ready+(q.counter?` • C1 ${S.counter.count}/${S.counter.preset}`:'');
+ el.className=cls;document.getElementById('stTxt').textContent=msg;
+ document.querySelectorAll('#t-ex .steps li').forEach(li=>li.classList.toggle('act',+li.dataset.s===as));
+ ladderRefs.forEach(rf=>rf.el&&rf.el.classList.toggle('on',cv(rf.c)));coilEls.forEach((e,i)=>e&&e.classList.toggle('on',!!rungOn[i]));}
+function applyI18n(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-i18n]').forEach(e=>e.innerHTML=T()[e.dataset.i18n]);
+ document.getElementById('oT').textContent=S.timer.preset.toFixed(1)+' s';document.getElementById('oC').textContent=S.counter.preset;document.getElementById('oV').textContent='×'+S.speed.toFixed(1);}
+function renderAll(){applyI18n();renderSeqList();renderEx();renderLadder();renderDiagram();renderIO();renderLegend();refreshLabels();}
+function selectSeq(i){S.seqIdx=i;rungs=buildRungs(SEQ());resetLogic();S.counter.count=0;S.valve.A=S.valve.B=-1;applyVisibility();renderAll();}
+
+/* =====================================================================
+   8) EVENTS
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+$('lTH').onclick=()=>{S.lang='th';$('lTH').classList.add('on');$('lEN').classList.remove('on');renderAll();};
+$('lEN').onclick=()=>{S.lang='en';$('lEN').classList.add('on');$('lTH').classList.remove('on');renderAll();};
+$('snLS').onclick=()=>{S.sensorType='LS';$('snLS').classList.add('on');$('snPX').classList.remove('on');applyVisibility();renderLadder();renderIO();};
+$('snPX').onclick=()=>{S.sensorType='PX';$('snPX').classList.add('on');$('snLS').classList.remove('on');applyVisibility();renderLadder();renderIO();};
+const pressT={};
+function press(n){S.btn[n]=true;pressT[n]=performance.now();$('b'+n)?.classList.add('down');}
+function release(n){if(!S.btn[n])return;const d=Math.max(0,200-(performance.now()-pressT[n]));setTimeout(()=>{S.btn[n]=false;$('b'+n)?.classList.remove('down');},d);}
+['S1','S2','S3'].forEach(n=>{const e=$('b'+n);e.addEventListener('pointerdown',ev=>{ev.preventDefault();press(n);});e.addEventListener('pointerup',()=>release(n));e.addEventListener('pointerleave',()=>release(n));});
+function toggleEstop(){S.estop=!S.estop;$('bES').classList.toggle('on',S.estop);}
+$('bES').onclick=toggleEstop;
+$('bAir').onclick=()=>{S.air=!S.air;$('bAir').classList.toggle('on',S.air);};
+$('bHome').onclick=()=>{resetLogic();S.valve.A=S.valve.B=-1;};
+$('rT').oninput=e=>{S.timer.preset=+e.target.value;applyI18n();renderLadder();renderEx();};
+$('rC').oninput=e=>{S.counter.preset=+e.target.value;applyI18n();renderLadder();};
+$('rV').oninput=e=>{S.speed=+e.target.value;applyI18n();};
+$('cTube').onchange=e=>tubeGroup.visible=e.target.checked;
+$('cWire').onchange=e=>wireGroup.visible=e.target.checked;
+$('cLbl').onchange=e=>labelRenderer.domElement.style.display=e.target.checked?'':'none';
+$('cFlow').onchange=e=>S.showFlow=e.target.checked;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));$('t-'+b.dataset.tab).classList.add('on');});
+// camera presets
+const CAMS={all:{p:[0,5.4,21],t:[0,5,0]},pn:{p:[0,7.8,12.5],t:[0,7.4,0]},el:{p:[0,2.6,10.5],t:[0,2.2,0]}};
+let camGoal=null;
+function camPreset(n){const c=CAMS[n],k=Math.max(1,1.55/camera.aspect);camGoal={p:new THREE.Vector3(c.p[0],c.p[1],c.p[2]*k),t:new THREE.Vector3(...c.t)};}
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camPreset(b.dataset.cam));
+controls.addEventListener('start',()=>camGoal=null);
+// picking (hover tooltip + clickable buttons)
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),tip=$('tip');
+const visChain=o=>{while(o){if(!o.visible)return false;o=o.parent;}return true;};
+function pick(e){const r=renderer.domElement.getBoundingClientRect();mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);
+ for(const h of ray.intersectObjects(scene.children,true)){if(!visChain(h.object)||!h.object.isMesh)continue;let o=h.object;while(o&&!o.userData.info&&!o.userData.btn)o=o.parent;if(o)return {o,obj:h.object};}return null;}
+renderer.domElement.addEventListener('pointermove',e=>{const p=pick(e);if(!p){tip.style.display='none';renderer.domElement.style.cursor='';return;}
+ let o=p.obj;while(o&&!o.userData.info)o=o.parent;if(!o){tip.style.display='none';return;}
+ const inf=INFO[o.userData.info][S.lang],sid=o.userData.sid||p.obj.userData.sid;tip.innerHTML=`<b>${sid?sid+' · ':''}${inf[0]}</b><br>${inf[1]}`;
+ const r=view.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+14,r.width-290)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block';
+ renderer.domElement.style.cursor=p.obj.userData.btn?'pointer':'';});
+renderer.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+let held=null;
+renderer.domElement.addEventListener('pointerdown',e=>{const p=pick(e);if(p&&p.obj.userData.btn){controls.enabled=false;const b=p.obj.userData.btn;if(b==='ESTOP')toggleEstop();else{press(b);held=b;}}});
+window.addEventListener('pointerup',()=>{controls.enabled=true;if(held){release(held);held=null;}});
+
+/* =====================================================================
+   9) LOOP
+   ===================================================================== */
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);labelRenderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view);resize();
+camPreset('all');camera.position.copy(camGoal.p);controls.target.copy(camGoal.t);
+selectSeq(0);
+const clock=new THREE.Clock();let uiT=0;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),0.05);
+ logic(dt);update3D(dt);
+ if(camGoal){camera.position.lerp(camGoal.p,Math.min(1,dt*4));controls.target.lerp(camGoal.t,Math.min(1,dt*4));if(camera.position.distanceTo(camGoal.p)<0.02)camGoal=null;}
+ controls.update();renderer.render(scene,camera);labelRenderer.render(scene,camera);
+ uiT+=dt;if(uiT>0.1){uiT=0;updateStatus();renderDiagram();renderIO();}}
+loop();
+</script>
+</body>
+</html>
